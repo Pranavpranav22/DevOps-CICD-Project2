@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: DEV Environment EC2 Instance
+
+Parameters:
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+
+  SecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+
+Resources:
+  DevEC2:
+    Type: AWS::EC2::Instance
+
+    Properties:
+      ImageId: '{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64}}'
+
+      InstanceType: t3.micro
+
+      SubnetId: !Ref SubnetId
+
+      SecurityGroupIds:
+        - !Ref SecurityGroupId
+
+      Tags:
+        - Key: Name
+          Value: DevOps-DEV
+
+        - Key: Environment
+          Value: DEV

@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out MASTER code'
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh '''
+                aws cloudformation validate-template \
+                --template-body file://MASTER/CloudFormation.yaml \
+                --region ap-south-1
+                '''
+            }
+        }
+
+        stage('Deploy MASTER') {
+            steps {
+                sh '''
+                aws cloudformation deploy \
+                --template-file MASTER/CloudFormation.yaml \
+                --stack-name DevOps-PROD \
+                --parameter-overrides \
+                SubnetId=$SUBNET_ID \
+                SecurityGroupId=$SECURITY_GROUP_ID \
+                --region ap-south-1
+                '''
+            }
+        }
+    }
+}
